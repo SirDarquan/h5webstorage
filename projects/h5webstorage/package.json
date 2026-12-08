@@ -1,7 +1,7 @@
 {
   "name": "h5webstorage",
-  "version": "",
-  "description": "HTML5 WebStorage API for Angular2",
+  "version": "0.7.0",
+  "description": "HTML5 WebStorage API for Angular",
   "repository": {
     "type": "git",
     "url": "https://github.com/SirDarquan/h5webstorage.git"
@@ -10,17 +10,18 @@
     "url": "https://github.com/SirDarquan/h5webstorage/issues"
   },
   "keywords": [
-    "Angular2",
+    "Angular",
     "WebStorage API",
     "localStorage",
     "sessionStorage"
-  ],  
-  "main": "index.js",
-  "author": "",
+  ],
   "license": "ISC",
-  "dependencies": {
-  },
   "peerDependencies": {
-    "@angular/core": "^2.0.1"
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
   }
 }
