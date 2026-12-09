@@ -6,12 +6,7 @@ env:
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: 'Run npm stage publish with --dry-run (no actual upload)'
-        type: boolean
-        default: true
+  workflow_dispatch: # Dry-run only; real releases must be triggered by a GitHub Release
 
 jobs:
   publish:
@@ -53,9 +48,23 @@ jobs:
             exit 1
           fi
 
-      - name: Stage package for npm (Trusted Publishing / OIDC)
+      - name: Check if version is already published on npm
+        id: check_npm
+        if: github.event_name == 'release'
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+          PKG_NAME="$(node -p "require('./dist/h5webstorage/package.json').name")"
+          PKG_VERSION="$(node -p "require('./dist/h5webstorage/package.json').version")"
+          if npm view "${PKG_NAME}@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PKG_NAME}@${PKG_VERSION} is already published on npm; skipping stage publish."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage package for npm (Trusted Publishing / OIDC)
+        if: steps.check_npm.outputs.already_published != 'true'
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             npm stage publish ./dist/h5webstorage --dry-run --access public
           else
             npm stage publish ./dist/h5webstorage --provenance --access public
