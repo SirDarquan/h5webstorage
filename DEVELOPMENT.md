@@ -19,19 +19,21 @@ This repository is an Angular CLI workspace containing:
 
 ## Packaging & Publishing
 
-### Automated Publishing (GitHub Actions → npmjs)
+### Automated Publishing (GitHub Actions → npmjs Staged Publishing)
 
-Releases are published automatically via `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** with provenance attestation:
+Releases are staged automatically via `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** (`npm stage publish`) with provenance attestation, followed by a 2FA approval on npmjs.com:
 
 1. **One-time setup on npmjs.com**: In the `h5webstorage` package settings (**Settings → Trusted Publisher → GitHub Actions**), link:
    - **Owner**: `SirDarquan`
    - **Repository**: `h5webstorage`
    - **Workflow filename**: `publish.yml`
    - **Environment**: `npm-publish` (matching the `npm-publish` environment in GitHub repository settings)
+   - **Allowed actions**: `npm stage publish` (the default)
 2. **Release steps**:
    - Bump `"version"` in `projects/h5webstorage/package.json` and merge to `main`.
    - Create and publish a GitHub Release with tag `v<version>` (matching `projects/h5webstorage/package.json`).
-   - The workflow runs tests, builds `dist/h5webstorage`, verifies the tag matches the package version, and publishes to npmjs with `--provenance --access public`.
+   - The workflow runs tests, builds `dist/h5webstorage`, verifies the tag matches the package version, and stages the package with `npm stage publish ./dist/h5webstorage --provenance --access public`.
+   - Approve the staged release with 2FA on npmjs.com (or via `npm stage approve <stage-id>`) to make it live.
    - You can also run a dry-run anytime via **Actions → Publish to npm → Run workflow** (`dry_run: true`).
 
 ### Manual Publishing
