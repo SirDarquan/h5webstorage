@@ -20,13 +20,13 @@ export function ConfigureStorage(options: StorageOptions): Provider {
  *
  * @param options - Optional root {@link StorageOptions} (defaults to `{ prefix: '' }`)
  */
-export function provideWebStorage(options: StorageOptions = { prefix: '' }): EnvironmentProviders {
+export function provideWebStorage(options?: StorageOptions): EnvironmentProviders {
   return makeEnvironmentProviders([
     LocalStorageService,
     SessionStorageService,
     { provide: LOCAL_STORAGE_OBJECT, useFactory: () => globalThis.localStorage },
     { provide: SESSION_STORAGE_OBJECT, useFactory: () => globalThis.sessionStorage },
     { provide: SERDES_OBJECT, useValue: { stringify: JSON.stringify, parse: JSON.parse } },
-    ConfigureStorage(options),
+    ConfigureStorage(options ?? { prefix: '' }),
   ]);
 }

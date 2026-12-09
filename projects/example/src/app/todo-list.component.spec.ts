@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideWebStorage } from 'h5webstorage';
+import { ConfigureStorage, LocalStorage, provideWebStorage } from 'h5webstorage';
 import { TodoList } from './todo-list.component';
 import { TodoItemModel } from './todo-item.component';
+import { SCOPED_STORAGE } from './storage-tokens';
 
 describe('TodoList', () => {
   const sampleItem = (id: string, name: string): TodoItemModel => ({
@@ -19,7 +20,12 @@ describe('TodoList', () => {
 
     TestBed.configureTestingModule({
       imports: [TodoList],
-      providers: [provideWebStorage()],
+      providers: [
+        provideWebStorage(),
+        LocalStorage,
+        ConfigureStorage({ prefix: '/' }),
+        { provide: SCOPED_STORAGE, useExisting: LocalStorage },
+      ],
     });
   });
 

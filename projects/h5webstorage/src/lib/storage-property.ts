@@ -70,7 +70,7 @@ const setupProperty = (options: ResolvedStoragePropertyOptions): PropertyDescrip
     },
     set: function (this: Record<string, unknown>, value: unknown) {
       const markerKey = '_' + options.storageKey;
-      if (!Object.prototype.hasOwnProperty.call(this, markerKey)) {
+      if (!Object.hasOwn(this, markerKey)) {
         initialize(this, options);
         const storeObject = findStore(this, options, storeCache);
         const storedValue = storeObject.getItem(options.storageKey);
@@ -125,7 +125,7 @@ const initialize = (
   options: ResolvedStoragePropertyOptions,
 ): void => {
   const markerKey = '_' + options.storageKey;
-  if (!Object.prototype.hasOwnProperty.call(obj, markerKey)) {
+  if (!Object.hasOwn(obj, markerKey)) {
     // by adding a non-enumerable field to the object, we know if it's new or not and won't disrupt the developer's code
     Object.defineProperty(obj, markerKey, {
       enumerable: false,

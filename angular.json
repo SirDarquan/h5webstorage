@@ -142,6 +142,9 @@
             "eslintConfig": "projects/example/eslint.config.js",
             "fix": true
           }
+        },
+        "deploy": {
+          "builder": "angular-cli-ghpages:deploy"
         }
       }
     }
