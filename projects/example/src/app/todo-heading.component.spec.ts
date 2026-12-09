@@ -1,0 +1,74 @@
+import { TestBed } from '@angular/core/testing';
+import { provideWebStorage } from 'h5webstorage';
+import { TodoHeading, TodoSettings } from './todo-heading.component';
+
+describe('TodoHeading', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('/todolist', '[]');
+    localStorage.setItem('/work', '[]');
+
+    TestBed.configureTestingModule({
+      imports: [TodoHeading],
+      providers: [provideWebStorage()],
+    });
+  });
+
+  it('switches lists, toggles hideDoneItems, and creates a new list via scoped LocalStorage', async () => {
+    const fixture = TestBed.createComponent(TodoHeading);
+    const component = fixture.componentInstance;
+    const options: TodoSettings = { list: 'todolist', hideDoneItems: false };
+    fixture.componentRef.setInput('options', options);
+    await fixture.whenStable();
+
+    const checkbox: HTMLInputElement =
+      fixture.nativeElement.querySelector('input[type="checkbox"]');
+    checkbox.click();
+    await fixture.whenStable();
+    expect(options.hideDoneItems).toBe(true);
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+
+    // Switching to an existing list
+    select.value = 'work';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(options.list).toBe('work');
+
+    // Selecting empty option enters editing mode
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    // Blank list name is ignored
+    component.createList('   ');
+    expect(options.list).toBe('work');
+
+    // Creating a valid new list updates options and storage
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="text"]');
+    input.value = 'groceries';
+    const addButton: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    addButton.click();
+    await fixture.whenStable();
+
+    expect(options.list).toBe('groceries');
+    expect(localStorage.getItem('/groceries')).toBe('[]');
+  });
+
+  it('cancels creating a new list', async () => {
+    const fixture = TestBed.createComponent(TodoHeading);
+    fixture.componentRef.setInput('options', { list: 'todolist', hideDoneItems: true });
+    await fixture.whenStable();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button');
+    buttons[1].click(); // Cancel button
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('select')).toBeTruthy();
+  });
+});
