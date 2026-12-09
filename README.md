@@ -30,7 +30,7 @@
    };
    ```
 
-   **NgModule applications:**
+   **or with NgModule applications:**
    ```typescript
    import { NgModule } from '@angular/core';
    import { WebStorageModule } from 'h5webstorage';
@@ -44,7 +44,7 @@
 3. Inject the service into your class and use:
 
    ```typescript
-   import { Component } from '@angular/core';
+   import { Component, inject } from '@angular/core';
    import { LocalStorage, StorageProperty } from 'h5webstorage';
 
    @Component({
@@ -54,7 +54,7 @@
    export class MyComponent {
      @StorageProperty() public someValue: string | null = null; // Exposes a specific value in localStorage as a property of this class
 
-     constructor(private localStorage: LocalStorage) {}
+     readonly localStorage = inject(LocalStorage);
    }
    ```
 
@@ -67,7 +67,8 @@ The [angular2-localStorage][] project is what inspired this project with its use
 There is an example application (`projects/example`) that shows the various ways to use the webstorage APIs, but overall the classes were designed to work just like the native storage objects. In fact, `BaseStorageService` implements the native `Storage` interface to give it nearly one-to-one compatibility. The `LocalStorage` and `SessionStorage` services were meant to be used as you would the native `localStorage` / `sessionStorage` objects. Here's a quick example:
 
 ```typescript
-constructor(private localStorage: LocalStorage) {
+private localStorage = inject(LocalStorage);
+constructor() {
   this.localStorage['firstKey'] = 'This value will appear in storage';
   this.localStorage.setItem('secondKey', 'This will also');
   const retrieved = this.localStorage['storedKey']; // if there is a value in storage it will be retrieved
@@ -97,16 +98,17 @@ The `SessionStorage` service is just like `LocalStorage` except it uses the nati
 **Note**: In order to use the `@StorageProperty` decorator, you **MUST** inject the storage service and make it a field of the class. Here is an example showing the scenario this library was best designed for: creating a strongly typed representation of your storage.
 
 ```typescript
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { LocalStorage, SessionStorage, StorageProperty } from 'h5webstorage';
 
 @Injectable()
 export class MyStorageService {
   @StorageProperty() public someValue: string | null = null;
   @StorageProperty({ storageKey: 'storageName', storage: 'Session' }) public friendlyName: string | null = null;
-  @StorageProperty({ readOnly: true }) public manager!: string;
+  @StorageProperty({ readOnly: true }) public manager!: string | null;
 
-  constructor(private localStorage: LocalStorage, private sessionStorage: SessionStorage) {}
+  private localStorage = inject(LocalStorage);
+  private sessionStorage = inject(SessionStorage);
 }
 ```
 
@@ -117,7 +119,7 @@ The `@StorageProperty` decorator syncs the stored value automatically and will e
 The `ConfigureStorage` function creates a provider which allows you to inject configuration options for the storage object(s) to be used. Because Angular has a hierarchical injector, a component can provide a new `LocalStorage` instance alongside `ConfigureStorage({ prefix: '...' })` to scope that instance to a subset of keys:
 
 ```typescript
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ConfigureStorage, LocalStorage } from 'h5webstorage';
 
 @Component({
@@ -126,7 +128,7 @@ import { ConfigureStorage, LocalStorage } from 'h5webstorage';
   providers: [LocalStorage, ConfigureStorage({ prefix: 'myPrefix-' })],
 })
 export class MyScopedComponent {
-  constructor(private localStorage: LocalStorage) {}
+  private localStorage = inject(LocalStorage);
 }
 ```
 
