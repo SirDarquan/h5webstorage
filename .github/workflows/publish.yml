@@ -9,13 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run npm publish with --dry-run (no actual publish)'
+        description: 'Run npm stage publish with --dry-run (no actual upload)'
         type: boolean
         default: true
 
 jobs:
   publish:
-    name: Build & Publish h5webstorage
+    name: Build & Stage h5webstorage for npm
     runs-on: ubuntu-latest
     environment: npm-publish
     permissions:
@@ -53,10 +53,10 @@ jobs:
             exit 1
           fi
 
-      - name: Publish to npm (Trusted Publishing / OIDC)
+      - name: Stage package for npm (Trusted Publishing / OIDC)
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            npm publish ./dist/h5webstorage --dry-run --access public
+            npm stage publish ./dist/h5webstorage --dry-run --access public
           else
-            npm publish ./dist/h5webstorage --provenance --access public
+            npm stage publish ./dist/h5webstorage --provenance --access public
           fi
