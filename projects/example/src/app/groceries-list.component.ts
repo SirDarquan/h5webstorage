@@ -13,10 +13,12 @@ export interface GroceryItem {
 
 const DEFAULT_CATEGORIES = ['produce', 'dairy', 'pantry'] as const;
 
+let nextGroceryId = 0;
+
 function createGroceryId(): string {
   return typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    : `${Date.now().toString(36)}-${++nextGroceryId}`;
 }
 
 function seedGroceries(storage: BaseStorageService, isSession: boolean): void {

@@ -23,7 +23,7 @@ describe('TodoApp', () => {
     expect(fixture.nativeElement.querySelector('app-local-groceries-section')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-session-todo-section')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-storage-inspector')).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem('/todolist') ?? '[]').length).toBe(3);
+    expect(JSON.parse(localStorage.getItem('/todolist') ?? '[]')).toHaveLength(3);
     expect(localStorage.getItem('groceries/produce')).toBeTruthy();
   });
 
@@ -33,7 +33,7 @@ describe('TodoApp', () => {
 
     const tabButtons: NodeListOf<HTMLButtonElement> =
       fixture.nativeElement.querySelectorAll('.tab-nav button');
-    expect(tabButtons.length).toBe(3);
+    expect(tabButtons).toHaveLength(3);
 
     // Switch to SessionStorage tab
     tabButtons[1].click();
@@ -42,7 +42,7 @@ describe('TodoApp', () => {
     expect(fixture.nativeElement.querySelector('app-session-todo-section')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-session-groceries-section')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-local-todo-section')).toBeNull();
-    expect(JSON.parse(sessionStorage.getItem('/todolist') ?? '[]').length).toBe(3);
+    expect(JSON.parse(sessionStorage.getItem('/todolist') ?? '[]')).toHaveLength(3);
     expect(sessionStorage.getItem('groceries/produce')).toBeTruthy();
 
     // Switch to Advanced Features tab
@@ -52,7 +52,7 @@ describe('TodoApp', () => {
     expect(fixture.nativeElement.querySelector('app-storage-property-demo')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-custom-serdes-demo')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-legacy-storage-demo')).toBeTruthy();
-    expect(fixture.nativeElement.querySelectorAll('app-storage-inspector').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('app-storage-inspector')).toHaveLength(2);
 
     // Switch back to LocalStorage tab
     tabButtons[0].click();

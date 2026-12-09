@@ -18,13 +18,13 @@ export const base64Serdes: SerdesObject = {
     const bytes = new TextEncoder().encode(json);
     let binary = '';
     for (const byte of bytes) {
-      binary += String.fromCharCode(byte);
+      binary += String.fromCodePoint(byte);
     }
     return btoa(binary);
   },
   parse: (text: string): unknown => {
     const binary = atob(text);
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const bytes = Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
     return JSON.parse(new TextDecoder().decode(bytes));
   },
 };

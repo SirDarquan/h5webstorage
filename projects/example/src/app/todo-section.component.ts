@@ -12,10 +12,12 @@ import { TodoItemModel } from './todo-item.component';
 import { SCOPED_STORAGE } from './storage-tokens';
 import { StorageInspector } from './storage-inspector.component';
 
+let nextTodoId = 0;
+
 function createItemId(): string {
   return typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    : `${Date.now().toString(36)}-${++nextTodoId}`;
 }
 
 function seedTodoList(

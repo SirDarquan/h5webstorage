@@ -64,8 +64,8 @@ todo-app {
 }
 
 .subtitle code {
-  background: rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  background: #1e293b;
+  color: #f8fafc;
 }
 
 .header-links {
@@ -79,13 +79,13 @@ todo-app {
   color: #f8fafc;
   text-decoration: none;
   padding: 0.4rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid #475569;
   border-radius: 6px;
   font-size: 0.875rem;
 }
 
 .header-link:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #1e293b;
 }
 
 .tab-nav {
@@ -96,8 +96,8 @@ todo-app {
 }
 
 .tab-nav button {
-  background: transparent;
-  color: #cbd5e1;
+  background: #0f172a;
+  color: #e2e8f0;
   border: none;
   border-bottom: 3px solid transparent;
   border-radius: 6px 6px 0 0;
@@ -108,14 +108,14 @@ todo-app {
 }
 
 .tab-nav button:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  background: #1e293b;
 }
 
 .tab-nav button.active {
-  color: #fff;
+  color: #ffffff;
   border-bottom-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  background: #1e3a5f;
 }
 
 .app-main {
