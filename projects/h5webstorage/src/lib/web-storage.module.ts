@@ -13,14 +13,14 @@ import { ConfigureStorage } from './web-storage.providers';
   providers: [LocalStorageService, SessionStorageService],
 })
 export class WebStorageModule {
-  static forRoot(options: StorageOptions = { prefix: '' }): ModuleWithProviders<WebStorageModule> {
+  static forRoot(options?: StorageOptions): ModuleWithProviders<WebStorageModule> {
     return {
       ngModule: WebStorageModule,
       providers: [
         { provide: LOCAL_STORAGE_OBJECT, useFactory: () => globalThis.localStorage },
         { provide: SESSION_STORAGE_OBJECT, useFactory: () => globalThis.sessionStorage },
         { provide: SERDES_OBJECT, useValue: { stringify: JSON.stringify, parse: JSON.parse } },
-        ConfigureStorage(options),
+        ConfigureStorage(options ?? { prefix: '' }),
       ],
     };
   }

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideWebStorage } from 'h5webstorage';
+import { ConfigureStorage, LocalStorage, provideWebStorage } from 'h5webstorage';
 import { TodoHeading, TodoSettings } from './todo-heading.component';
+import { SCOPED_STORAGE } from './storage-tokens';
 
 describe('TodoHeading', () => {
   beforeEach(() => {
@@ -10,11 +11,16 @@ describe('TodoHeading', () => {
 
     TestBed.configureTestingModule({
       imports: [TodoHeading],
-      providers: [provideWebStorage()],
+      providers: [
+        provideWebStorage(),
+        LocalStorage,
+        ConfigureStorage({ prefix: '/' }),
+        { provide: SCOPED_STORAGE, useExisting: LocalStorage },
+      ],
     });
   });
 
-  it('switches lists, toggles hideDoneItems, and creates a new list via scoped LocalStorage', async () => {
+  it('switches lists, toggles hideDoneItems, and creates a new list via scoped storage', async () => {
     const fixture = TestBed.createComponent(TodoHeading);
     const component = fixture.componentInstance;
     const options: TodoSettings = { list: 'todolist', hideDoneItems: false };

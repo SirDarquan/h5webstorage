@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { LocalStorage } from 'h5webstorage';
 import { TodoItem, TodoItemModel } from './todo-item.component';
 import { CreateItem } from './create-item.component';
+import { SCOPED_STORAGE } from './storage-tokens';
 
 @Component({
   selector: 'todo-list',
@@ -14,19 +15,19 @@ import { CreateItem } from './create-item.component';
   `,
 })
 export class TodoList {
-  private readonly localStorage = inject(LocalStorage);
+  private readonly storage = inject(SCOPED_STORAGE, { optional: true }) ?? inject(LocalStorage);
 
   readonly listId = input.required<string>();
 
   get todoItems(): TodoItemModel[] {
     // this is how we would have to create properties if the StorageProperty decorator didn't exist
-    return this.localStorage.getItem<TodoItemModel[] | undefined>('/' + this.listId()) ?? [];
+    return this.storage.getItem<TodoItemModel[] | undefined>(this.listId()) ?? [];
   }
 
   updateData(newData: TodoItemModel): void {
     const currItem = this.todoItems.find((item) => item.id === newData.id);
     if (currItem) {
-      // since todoItems IS the value stored in localStorage, updating values in this array updates the values in localStorage
+      // since todoItems IS the value stored in storage, updating values in this array updates storage
       Object.assign(currItem, newData);
     }
   }

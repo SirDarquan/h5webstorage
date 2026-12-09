@@ -361,7 +361,7 @@ export abstract class BaseStorageService implements OnDestroy, Storage {
   private UpdateFromStorage(): void {
     const options = this.getProperty<Required<StorageOptions>>('options');
     const storage = this.getProperty<Storage>('storage');
-    const tmp: Record<string, unknown> = Object.assign({}, this);
+    const tmp: Record<string, unknown> = { ...this };
     Object.keys(storage).forEach((key) => {
       if (!key.startsWith(options.prefix)) {
         return;
