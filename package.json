@@ -4,13 +4,18 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve example",
+    "start:standalone-zone": "ng serve example --configuration=standalone-zone",
+    "start:ngmodule-zoneless": "ng serve example --configuration=ngmodule-zoneless",
+    "start:ngmodule-zone": "ng serve example --configuration=ngmodule-zone",
     "build": "ng build h5webstorage",
     "build:example": "ng build example",
-    "build:pages": "ng build example --base-href=/h5webstorage/",
-    "deploy:pages": "npm run build && ng deploy example --base-href=/h5webstorage/",
+    "build:example:all": "ng build example && ng build example --configuration=standalone-zone && ng build example --configuration=ngmodule-zoneless && ng build example --configuration=ngmodule-zone",
+    "build:pages": "node scripts/build-pages.mjs",
+    "deploy:pages": "npm run build && npm run build:pages && ngh --dir=dist/pages",
     "watch": "ng build h5webstorage --watch --configuration development",
     "test": "ng test h5webstorage --coverage",
-    "test:all": "ng test h5webstorage && ng test example",
+    "test:zone": "ng test h5webstorage --configuration=zone",
+    "test:all": "ng test h5webstorage && ng test h5webstorage --configuration=zone && ng test example",
     "lint": "ng lint"
   },
   "private": true,
@@ -40,6 +45,7 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "zone.js": "^0.16.4"
   }
 }

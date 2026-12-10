@@ -30,6 +30,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/h5webstorage/tsconfig.spec.json",
+            "polyfills": [],
+            "exclude": ["**/*.zone.spec.ts"],
             "watch": false,
             "coverage": true,
             "coverageReporters": ["lcov"],
@@ -39,6 +41,14 @@
               "branches": 90,
               "functions": 90,
               "lines": 90
+            }
+          },
+          "configurations": {
+            "zone": {
+              "include": ["**/*.zone.spec.ts"],
+              "exclude": [],
+              "polyfills": ["zone.js"],
+              "coverage": false
             }
           }
         },
@@ -100,6 +110,29 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "standalone-zone": {
+              "browser": "projects/example/src/main.standalone-zone.ts",
+              "polyfills": ["zone.js"],
+              "outputPath": "dist/example-standalone-zone",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "ngmodule-zoneless": {
+              "browser": "projects/example/src/main.ngmodule-zoneless.ts",
+              "outputPath": "dist/example-ngmodule-zoneless",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "ngmodule-zone": {
+              "browser": "projects/example/src/main.ngmodule-zone.ts",
+              "polyfills": ["zone.js"],
+              "outputPath": "dist/example-ngmodule-zone",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -108,7 +141,10 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "host": "0.0.0.0",
-            "allowedHosts": true
+            "allowedHosts": true,
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
           },
           "configurations": {
             "production": {
@@ -116,6 +152,15 @@
             },
             "development": {
               "buildTarget": "example:build:development"
+            },
+            "standalone-zone": {
+              "buildTarget": "example:build:standalone-zone"
+            },
+            "ngmodule-zoneless": {
+              "buildTarget": "example:build:ngmodule-zoneless"
+            },
+            "ngmodule-zone": {
+              "buildTarget": "example:build:ngmodule-zone"
             }
           },
           "defaultConfiguration": "development"
