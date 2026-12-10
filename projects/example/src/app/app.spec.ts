@@ -39,13 +39,13 @@ describe('TodoApp', () => {
     expect(localStorage.getItem('groceries/produce')).toBeTruthy();
   });
 
-  it('should switch across LocalStorage, SessionStorage, and Advanced Features tabs', async () => {
+  it('should switch across LocalStorage, SessionStorage, Advanced Features, and Setup tabs', async () => {
     const fixture = TestBed.createComponent(TodoApp);
     await fixture.whenStable();
 
     const tabButtons: NodeListOf<HTMLButtonElement> =
       fixture.nativeElement.querySelectorAll('.tab-nav button');
-    expect(tabButtons).toHaveLength(3);
+    expect(tabButtons).toHaveLength(4);
 
     // Switch to SessionStorage tab
     tabButtons[1].click();
@@ -65,6 +65,12 @@ describe('TodoApp', () => {
     expect(fixture.nativeElement.querySelector('app-custom-serdes-demo')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-legacy-storage-demo')).toBeTruthy();
     expect(fixture.nativeElement.querySelectorAll('app-storage-inspector')).toHaveLength(2);
+
+    // Switch to Setup tab
+    tabButtons[3].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.activeTab()).toBe('setup');
+    expect(fixture.nativeElement.querySelector('app-setup-guide')).toBeTruthy();
 
     // Switch back to LocalStorage tab
     tabButtons[0].click();
