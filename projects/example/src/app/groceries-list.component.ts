@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { BaseStorageService, ConfigureStorage, LocalStorage, SessionStorage } from 'h5webstorage';
 import { SCOPED_STORAGE } from './storage-tokens';
 import { StorageInspector } from './storage-inspector.component';
@@ -54,15 +54,15 @@ function seedGroceries(storage: BaseStorageService, isSession: boolean): void {
 
 @Component({
   selector: 'app-groceries-list',
-  imports: [FormsModule],
+  imports: [FormField],
   template: `
     <div class="groceries-header">
       <h3>Groceries</h3>
       <div class="groceries-controls">
         <select
           aria-label="Select grocery aisle"
-          [ngModel]="activeCategory()"
-          (ngModelChange)="activeCategory.set($event)"
+          [value]="activeCategory()"
+          (change)="onCategoryChange($event)"
         >
           @for (cat of categories(); track cat) {
             <option [value]="cat">{{ cat }}</option>
@@ -76,7 +76,7 @@ function seedGroceries(storage: BaseStorageService, isSession: boolean): void {
       @for (item of currentItems; track item.id) {
         <li class="grocery-row" [class.in-cart]="item.inCart">
           <label class="grocery-label">
-            <input type="checkbox" [(ngModel)]="item.inCart" />
+            <input type="checkbox" [checked]="item.inCart" (change)="toggleItem(item, $event)" />
             <span class="grocery-name">{{ item.name }}</span>
             @if (item.quantity) {
               <span class="grocery-qty">({{ item.quantity }})</span>
@@ -96,26 +96,22 @@ function seedGroceries(storage: BaseStorageService, isSession: boolean): void {
       }
     </ul>
 
-    <div class="grocery-add-form">
+    <form class="grocery-add-form" (submit)="addItem($event)" novalidate>
       <input
         type="text"
         placeholder="Item (e.g. Tomatoes)"
         aria-label="Grocery item name"
-        [ngModel]="newItemName()"
-        (ngModelChange)="newItemName.set($event)"
-        (keydown.enter)="addItem()"
+        [formField]="newItemForm.name"
       />
       <input
         type="text"
         placeholder="Qty (e.g. 3)"
         aria-label="Grocery item quantity"
         class="qty-input"
-        [ngModel]="newItemQuantity()"
-        (ngModelChange)="newItemQuantity.set($event)"
-        (keydown.enter)="addItem()"
+        [formField]="newItemForm.quantity"
       />
-      <button type="button" (click)="addItem()">Add</button>
-    </div>
+      <button type="submit">Add</button>
+    </form>
   `,
 })
 export class GroceriesList {
@@ -123,8 +119,16 @@ export class GroceriesList {
 
   protected readonly categories = signal<string[]>([...DEFAULT_CATEGORIES]);
   protected readonly activeCategory = signal<string>('produce');
-  protected readonly newItemName = signal('');
-  protected readonly newItemQuantity = signal('');
+  protected readonly newItemModel = signal({ name: '', quantity: '' });
+  protected readonly newItemForm = form(this.newItemModel, (s) => {
+    required(s.name, { message: 'Item name is required' });
+    validate(s.name, ({ value }) => {
+      if (value().length > 0 && value().trim().length === 0) {
+        return { kind: 'whitespace', message: 'Item name cannot be blank' };
+      }
+      return undefined;
+    });
+  });
 
   constructor() {
     const keys = Object.keys(this.storage);
@@ -138,23 +142,32 @@ export class GroceriesList {
     return this.storage.getItem<GroceryItem[] | undefined>(this.activeCategory()) ?? [];
   }
 
-  addItem(): void {
-    const name = this.newItemName().trim();
-    if (!name) {
-      return;
-    }
-    const category = this.activeCategory();
-    if (!this.storage[category]) {
-      this.storage[category] = [];
-    }
-    this.currentItems.push({
-      id: createGroceryId(),
-      name,
-      quantity: this.newItemQuantity().trim(),
-      inCart: false,
+  onCategoryChange(event: Event): void {
+    this.activeCategory.set((event.target as HTMLSelectElement).value);
+  }
+
+  toggleItem(item: GroceryItem, event: Event): void {
+    item.inCart = (event.target as HTMLInputElement).checked;
+  }
+
+  addItem(event: Event): void {
+    event.preventDefault();
+    void submit(this.newItemForm, () => {
+      const { name, quantity } = this.newItemModel();
+      const category = this.activeCategory();
+      if (!this.storage[category]) {
+        this.storage[category] = [];
+      }
+      this.currentItems.push({
+        id: createGroceryId(),
+        name: name.trim(),
+        quantity: quantity.trim(),
+        inCart: false,
+      });
+      this.newItemModel.set({ name: '', quantity: '' });
+      this.newItemForm().reset();
+      return Promise.resolve();
     });
-    this.newItemName.set('');
-    this.newItemQuantity.set('');
   }
 
   removeItem(item: GroceryItem): void {

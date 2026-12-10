@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, InjectionToken, signal } from '@angular/core';
 import { LocalStorage, SessionStorage } from 'h5webstorage';
 import { LocalTodoSection, SessionTodoSection } from './todo-section.component';
 import { LocalGroceriesSection, SessionGroceriesSection } from './groceries-list.component';
@@ -9,23 +9,57 @@ import { LegacyStorageDemo } from './legacy-storage-demo.component';
 
 export type ActiveTab = 'local' | 'session' | 'advanced';
 
-@Component({
-  selector: 'todo-app',
-  imports: [
-    LocalTodoSection,
-    SessionTodoSection,
-    LocalGroceriesSection,
-    SessionGroceriesSection,
-    StorageInspector,
-    StoragePropertyDemo,
-    CustomSerdesDemo,
-    LegacyStorageDemo,
-  ],
-  template: `
+export type BootstrapModeId =
+  'standalone-zoneless' | 'standalone-zone' | 'ngmodule-zoneless' | 'ngmodule-zone';
+
+export interface BootstrapModeOption {
+  readonly id: BootstrapModeId;
+  readonly label: string;
+  readonly subpath: string;
+}
+
+export const BOOTSTRAP_MODES: readonly BootstrapModeOption[] = [
+  { id: 'standalone-zoneless', label: 'Standalone · Zoneless', subpath: '' },
+  { id: 'standalone-zone', label: 'Standalone · Zone.js', subpath: 'standalone-zone' },
+  { id: 'ngmodule-zoneless', label: 'NgModule · Zoneless', subpath: 'ngmodule-zoneless' },
+  { id: 'ngmodule-zone', label: 'NgModule · Zone.js', subpath: 'ngmodule-zone' },
+];
+
+export const BOOTSTRAP_MODE = new InjectionToken<BootstrapModeId>('BOOTSTRAP_MODE', {
+  providedIn: 'root',
+  factory: () => 'standalone-zoneless',
+});
+
+export const TODO_APP_IMPORTS = [
+  LocalTodoSection,
+  SessionTodoSection,
+  LocalGroceriesSection,
+  SessionGroceriesSection,
+  StorageInspector,
+  StoragePropertyDemo,
+  CustomSerdesDemo,
+  LegacyStorageDemo,
+];
+
+export const TODO_APP_TEMPLATE = `
     <header class="app-header">
       <div class="header-main">
         <div>
-          <h1>h5webstorage</h1>
+          <div class="header-title-row">
+            <h1>h5webstorage</h1>
+            <nav class="mode-switcher" aria-label="Angular bootstrap mode">
+              @for (mode of modes; track mode.id) {
+                <a
+                  class="mode-pill"
+                  [class.active]="mode.id === bootstrapMode"
+                  [attr.aria-current]="mode.id === bootstrapMode ? 'page' : null"
+                  [href]="modeHref(mode)"
+                >
+                  {{ mode.label }}
+                </a>
+              }
+            </nav>
+          </div>
           <p class="subtitle">
             HTML5 WebStorage API for Angular — two-way bound <code>LocalStorage</code>,
             <code>SessionStorage</code>, <code>&#64;StorageProperty()</code>, and
@@ -145,14 +179,29 @@ export type ActiveTab = 'local' | 'session' | 'advanced';
         @default never;
       }
     </main>
-  `,
-})
-export class TodoApp {
+  `;
+
+export abstract class TodoAppBase {
   public readonly localStorage = inject(LocalStorage);
   public readonly sessionStorage = inject(SessionStorage);
+  public readonly bootstrapMode = inject(BOOTSTRAP_MODE);
+  public readonly modes = BOOTSTRAP_MODES;
   public readonly activeTab = signal<ActiveTab>('local');
+
+  modeHref(target: BootstrapModeOption): string {
+    const currentIsRoot = this.bootstrapMode === 'standalone-zoneless';
+    const prefix = currentIsRoot ? './' : '../';
+    return target.subpath ? `${prefix}${target.subpath}/` : prefix;
+  }
 
   openNewTab(): void {
     window.open(window.location.href, '_blank', 'noopener,noreferrer');
   }
 }
+
+@Component({
+  selector: 'todo-app',
+  imports: TODO_APP_IMPORTS,
+  template: TODO_APP_TEMPLATE,
+})
+export class TodoApp extends TodoAppBase {}

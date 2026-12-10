@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   ConfigureStorage,
   LOCAL_STORAGE_OBJECT,
@@ -31,7 +30,6 @@ export const base64Serdes: SerdesObject = {
 
 @Component({
   selector: 'app-custom-serdes-demo',
-  imports: [FormsModule],
   providers: [
     LocalStorage,
     ConfigureStorage({ prefix: 'vault/' }),
@@ -54,8 +52,8 @@ export const base64Serdes: SerdesObject = {
           <span>Decoded secret note (read/written via <code>LocalStorage</code>)</span>
           <input
             type="text"
-            [ngModel]="secretNote"
-            (ngModelChange)="secretNote = $event"
+            [value]="secretNote"
+            (input)="onSecretNoteInput($event)"
             placeholder="Type a secret..."
           />
         </label>
@@ -90,6 +88,10 @@ export class CustomSerdesDemo {
 
   set secretNote(value: string) {
     this.vault.setItem('note', value);
+  }
+
+  onSecretNoteInput(event: Event): void {
+    this.secretNote = (event.target as HTMLInputElement).value;
   }
 
   get rawStoredValue(): string {

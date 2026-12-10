@@ -57,6 +57,48 @@ todo-app {
   font-size: 1.6rem;
 }
 
+.header-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.mode-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  text-decoration: none;
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode-pill:hover {
+  background: #334155;
+  color: #f8fafc;
+  border-color: #64748b;
+}
+
+.mode-pill.active {
+  background: #1e3a5f;
+  color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
 .subtitle {
   margin: 0.25rem 0 0;
   color: #cbd5e1;

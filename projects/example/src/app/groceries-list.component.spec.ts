@@ -38,41 +38,36 @@ describe('GroceriesList', () => {
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
 
-    // Add item via inputs + Add button
+    // Add item via inputs + form submit
     const nameInput = el.querySelector('input[aria-label="Grocery item name"]') as HTMLInputElement;
     const qtyInput = el.querySelector(
       'input[aria-label="Grocery item quantity"]',
     ) as HTMLInputElement;
-    const addBtn = el.querySelector('.grocery-add-form button') as HTMLButtonElement;
+    const addForm = el.querySelector('form.grocery-add-form') as HTMLFormElement;
 
     // Blank name is ignored
     nameInput.value = '   ';
     nameInput.dispatchEvent(new Event('input'));
-    addBtn.click();
+    await fixture.whenStable();
+    addForm.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
     nameInput.value = 'Carrots';
     nameInput.dispatchEvent(new Event('input'));
     qtyInput.value = '1 bag';
     qtyInput.dispatchEvent(new Event('input'));
-    addBtn.click();
+    await fixture.whenStable();
+    addForm.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(el.textContent).toContain('Carrots');
 
-    // Add item via Enter key on inputs
+    // Add item without quantity via form submit
     nameInput.value = 'Celery';
     nameInput.dispatchEvent(new Event('input'));
-    nameInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    addForm.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(el.textContent).toContain('Celery');
-
-    nameInput.value = 'Kale';
-    nameInput.dispatchEvent(new Event('input'));
-    qtyInput.value = '1 bunch';
-    qtyInput.dispatchEvent(new Event('input'));
-    qtyInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    await fixture.whenStable();
-    expect(el.textContent).toContain('Kale');
 
     // Toggle checkbox on first item
     const checkbox = el.querySelector('.grocery-row input[type="checkbox"]') as HTMLInputElement;

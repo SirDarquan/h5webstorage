@@ -3,7 +3,7 @@ import { CreateItem } from './create-item.component';
 import { TodoItemModel } from './todo-item.component';
 
 describe('CreateItem', () => {
-  it('emits a new TodoItemModel and resets inputs when Add is clicked', async () => {
+  it('validates required name and emits a new TodoItemModel on submit', async () => {
     TestBed.configureTestingModule({
       imports: [CreateItem],
     });
@@ -14,7 +14,25 @@ describe('CreateItem', () => {
     component.created.subscribe((item) => emitted.push(item));
     await fixture.whenStable();
 
+    // Submitting empty form shows validation error and does not emit
+    const formEl: HTMLFormElement = fixture.nativeElement.querySelector('form');
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(emitted.length).toBe(0);
+    expect(fixture.nativeElement.querySelector('.error-msg')?.textContent).toContain(
+      'Name is required',
+    );
+
+    // Whitespace-only name is also rejected
     const nameInput: HTMLInputElement = fixture.nativeElement.querySelector('#new-todo-name');
+    nameInput.value = '   ';
+    nameInput.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(emitted.length).toBe(0);
+
+    // Valid submission emits and resets form
     nameInput.value = 'Buy milk';
     nameInput.dispatchEvent(new Event('input'));
 
@@ -24,8 +42,7 @@ describe('CreateItem', () => {
     descInput.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
-    button.click();
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
     expect(emitted.length).toBe(1);
@@ -33,7 +50,6 @@ describe('CreateItem', () => {
     expect(emitted[0].description).toBe('2% organic');
     expect(emitted[0].completed).toBe(false);
     expect(emitted[0].id).toBeTruthy();
-    expect(component.name).toBe('');
-    expect(component.description).toBe('');
+    expect(component.model()).toEqual({ name: '', description: '' });
   });
 });

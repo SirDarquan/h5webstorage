@@ -1,5 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 
 export interface TodoItemModel {
   id: string;
@@ -12,7 +12,7 @@ export interface TodoItemModel {
 
 @Component({
   selector: 'todo-item',
-  imports: [FormsModule],
+  imports: [FormField],
   host: {
     '[class.completed]': 'data().completed',
     '[class.editing]': 'isEditing()',
@@ -22,8 +22,9 @@ export interface TodoItemModel {
       <div class="item-status">
         <input
           type="checkbox"
-          [(ngModel)]="data().completed"
-          (ngModelChange)="onCompletedChange()"
+          [checked]="data().completed"
+          [attr.aria-label]="'Mark ' + data().name + ' as completed'"
+          (change)="onCompletedChange($event)"
         />
       </div>
       <div class="item-info">
@@ -39,23 +40,25 @@ export interface TodoItemModel {
         </button>
       </div>
     } @else {
-      <label [for]="'name-' + data().id">Name</label>
-      <input
-        [id]="'name-' + data().id"
-        type="text"
-        [(ngModel)]="data().name"
-        class="form-control"
-      />
-      <label [for]="'desc-' + data().id">Description</label>
-      <textarea
-        [id]="'desc-' + data().id"
-        [(ngModel)]="data().description"
-        class="form-control"
-      ></textarea>
-      <div>
-        <button type="button" (click)="switchMode(true)">Update</button>
-        <button type="button" (click)="switchMode(false)">Cancel</button>
-      </div>
+      <form (submit)="saveEdit($event)" novalidate>
+        <label [for]="'name-' + data().id">Name</label>
+        <input
+          [id]="'name-' + data().id"
+          type="text"
+          [formField]="editForm.name"
+          class="form-control"
+        />
+        <label [for]="'desc-' + data().id">Description</label>
+        <textarea
+          [id]="'desc-' + data().id"
+          [formField]="editForm.description"
+          class="form-control"
+        ></textarea>
+        <div>
+          <button type="submit">Update</button>
+          <button type="button" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </form>
     }
   `,
 })
@@ -63,13 +66,16 @@ export class TodoItem {
   readonly data = input.required<TodoItemModel>();
   readonly changed = output<TodoItemModel>();
   readonly removed = output<TodoItemModel>();
-  readonly selected = output<TodoItemModel>();
 
   readonly isEditing = signal(false);
-  private oldValue: Partial<TodoItemModel> = {};
+  protected readonly editModel = signal({ name: '', description: '' });
+  protected readonly editForm = form(this.editModel, (s) => {
+    required(s.name, { message: 'Name is required' });
+  });
 
-  onCompletedChange(): void {
+  onCompletedChange(event: Event): void {
     const item = this.data();
+    item.completed = (event.target as HTMLInputElement).checked;
     item.modified = Date.now();
     this.changed.emit(item);
   }
@@ -79,19 +85,27 @@ export class TodoItem {
   }
 
   editItem(): void {
+    const item = this.data();
+    this.editModel.set({ name: item.name, description: item.description });
+    this.editForm().reset();
     this.isEditing.set(true);
-    Object.assign(this.oldValue, this.data());
   }
 
-  switchMode(updateItem: boolean): void {
+  cancelEdit(): void {
     this.isEditing.set(false);
-    const item = this.data();
-    if (updateItem) {
+  }
+
+  saveEdit(event: Event): void {
+    event.preventDefault();
+    void submit(this.editForm, () => {
+      const { name, description } = this.editModel();
+      const item = this.data();
+      item.name = name.trim();
+      item.description = description.trim();
       item.modified = Date.now();
+      this.isEditing.set(false);
       this.changed.emit(item);
-    } else {
-      Object.assign(item, this.oldValue);
-      this.oldValue = {};
-    }
+      return Promise.resolve();
+    });
   }
 }

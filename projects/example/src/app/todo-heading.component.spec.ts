@@ -22,7 +22,6 @@ describe('TodoHeading', () => {
 
   it('switches lists, toggles hideDoneItems, and creates a new list via scoped storage', async () => {
     const fixture = TestBed.createComponent(TodoHeading);
-    const component = fixture.componentInstance;
     const options: TodoSettings = { list: 'todolist', hideDoneItems: false };
     fixture.componentRef.setInput('options', options);
     await fixture.whenStable();
@@ -47,14 +46,20 @@ describe('TodoHeading', () => {
     await fixture.whenStable();
 
     // Blank list name is ignored
-    component.createList('   ');
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="text"]');
+    const formEl: HTMLFormElement = fixture.nativeElement.querySelector('form');
+    input.value = '   ';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
     expect(options.list).toBe('work');
 
     // Creating a valid new list updates options and storage
-    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="text"]');
     input.value = 'groceries';
-    const addButton: HTMLButtonElement = fixture.nativeElement.querySelector('button');
-    addButton.click();
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
     expect(options.list).toBe('groceries');

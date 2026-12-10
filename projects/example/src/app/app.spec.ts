@@ -19,6 +19,18 @@ describe('TodoApp', () => {
 
     expect(fixture.componentInstance).toBeTruthy();
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('h5webstorage');
+    const modeLinks: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll(
+      '.mode-switcher .mode-pill',
+    );
+    expect(modeLinks).toHaveLength(4);
+    expect(modeLinks[0].classList.contains('active')).toBe(true);
+    expect(modeLinks[0].getAttribute('aria-current')).toBe('page');
+    expect(Array.from(modeLinks).map((a) => a.getAttribute('href'))).toEqual([
+      './',
+      './standalone-zone/',
+      './ngmodule-zoneless/',
+      './ngmodule-zone/',
+    ]);
     expect(fixture.nativeElement.querySelector('app-local-todo-section')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-local-groceries-section')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-session-todo-section')).toBeNull();
