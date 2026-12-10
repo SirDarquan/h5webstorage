@@ -64,8 +64,20 @@ jobs:
       - name: Stage package for npm (Trusted Publishing / OIDC)
         if: steps.check_npm.outputs.already_published != 'true'
         run: |
+          PKG_VERSION="$(node -p "require('./dist/h5webstorage/package.json').version")"
+          DIST_TAG="$(node -e "
+            const v = process.argv[1].split('+')[0];
+            const idx = v.indexOf('-');
+            if (idx === -1) {
+              console.log('latest');
+            } else {
+              const id = v.slice(idx + 1).split('.')[0];
+              console.log(/^[A-Za-z][A-Za-z0-9-]*$/.test(id) ? id : 'next');
+            }
+          " "$PKG_VERSION")"
+          echo "Publishing ${PKG_VERSION} with dist-tag: ${DIST_TAG}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            npm stage publish ./dist/h5webstorage --dry-run --access public
+            npm stage publish ./dist/h5webstorage --dry-run --access public --tag "$DIST_TAG"
           else
-            npm stage publish ./dist/h5webstorage --provenance --access public
+            npm stage publish ./dist/h5webstorage --provenance --access public --tag "$DIST_TAG"
           fi
