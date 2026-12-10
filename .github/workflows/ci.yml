@@ -119,10 +119,13 @@ jobs:
       - name: Build library
         run: npm run build
 
+      - name: Build all 4 example modes for GitHub Pages
+        run: npm run build:pages
+
       - name: Deploy example app to GitHub Pages
         run: >-
-          npx ng deploy example
-          --base-href=/h5webstorage/
+          npx ngh
+          --dir=dist/pages
           --repo=https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           --name="github-actions[bot]"
           --email="github-actions[bot]@users.noreply.github.com"

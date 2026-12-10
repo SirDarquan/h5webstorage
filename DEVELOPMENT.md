@@ -11,10 +11,16 @@ This repository is an Angular CLI workspace containing:
 | --- | --- |
 | `npm run build` | Builds the `h5webstorage` library into `dist/h5webstorage` |
 | `npm run watch` | Builds the `h5webstorage` library in watch mode (`development` configuration) |
-| `npm run build:example` | Builds the `example` application into `dist/example` |
-| `npm start` | Serves the `example` application locally with `ng serve example` |
-| `npm test` | Runs the `h5webstorage` unit tests with Vitest (`ng test h5webstorage`) |
-| `npm run test:all` | Runs unit tests once for both `h5webstorage` and `example` |
+| `npm run build:example` | Builds the `example` application (Standalone + Zoneless) into `dist/example` |
+| `npm run build:example:all` | Builds all 4 `example` modes (Standalone/NgModules × Zoneless/Zone.js) |
+| `npm run build:pages` | Builds and assembles all 4 modes into `dist/pages` with the clickable header switcher |
+| `npm start` | Serves `example` in Standalone + Zoneless mode (`provideWebStorage()`) |
+| `npm run start:standalone-zone` | Serves `example` in Standalone + Zone.js mode (`provideWebStorage()` + `zone.js`) |
+| `npm run start:ngmodule-zoneless` | Serves `example` in NgModule + Zoneless mode (`WebStorageModule.forRoot()`) |
+| `npm run start:ngmodule-zone` | Serves `example` in NgModule + Zone.js mode (`WebStorageModule.forRoot()` + `zone.js`) |
+| `npm test` | Runs the zoneless `h5webstorage` unit tests with coverage (`ng test h5webstorage`) |
+| `npm run test:zone` | Runs the isolated Zone.js `h5webstorage` integration tests (`--configuration=zone`) |
+| `npm run test:all` | Runs zoneless library tests, Zone.js library tests, and `example` tests |
 | `npm run lint` | Runs ESLint + Prettier with auto-fix across both projects (`ng lint`) |
 
 ## Packaging & Publishing
