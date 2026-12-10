@@ -1,4 +1,4 @@
-import { Component, inject, InjectionToken, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { LocalStorage, SessionStorage } from 'h5webstorage';
 import { LocalTodoSection, SessionTodoSection } from './todo-section.component';
 import { LocalGroceriesSection, SessionGroceriesSection } from './groceries-list.component';
@@ -6,29 +6,19 @@ import { StorageInspector } from './storage-inspector.component';
 import { StoragePropertyDemo } from './storage-property-demo.component';
 import { CustomSerdesDemo } from './custom-serdes-demo.component';
 import { LegacyStorageDemo } from './legacy-storage-demo.component';
+import { SetupGuide } from './setup-guide.component';
+import {
+  BOOTSTRAP_MODE,
+  BOOTSTRAP_MODES,
+  BootstrapModeId,
+  BootstrapModeOption,
+  getModeHref,
+} from './bootstrap-mode';
 
-export type ActiveTab = 'local' | 'session' | 'advanced';
+export { BOOTSTRAP_MODE, BOOTSTRAP_MODES, getModeHref };
+export type { BootstrapModeId, BootstrapModeOption };
 
-export type BootstrapModeId =
-  'standalone-zoneless' | 'standalone-zone' | 'ngmodule-zoneless' | 'ngmodule-zone';
-
-export interface BootstrapModeOption {
-  readonly id: BootstrapModeId;
-  readonly label: string;
-  readonly subpath: string;
-}
-
-export const BOOTSTRAP_MODES: readonly BootstrapModeOption[] = [
-  { id: 'standalone-zoneless', label: 'Standalone · Zoneless', subpath: '' },
-  { id: 'standalone-zone', label: 'Standalone · Zone.js', subpath: 'standalone-zone' },
-  { id: 'ngmodule-zoneless', label: 'NgModule · Zoneless', subpath: 'ngmodule-zoneless' },
-  { id: 'ngmodule-zone', label: 'NgModule · Zone.js', subpath: 'ngmodule-zone' },
-];
-
-export const BOOTSTRAP_MODE = new InjectionToken<BootstrapModeId>('BOOTSTRAP_MODE', {
-  providedIn: 'root',
-  factory: () => 'standalone-zoneless',
-});
+export type ActiveTab = 'local' | 'session' | 'advanced' | 'setup';
 
 export const TODO_APP_IMPORTS = [
   LocalTodoSection,
@@ -39,6 +29,7 @@ export const TODO_APP_IMPORTS = [
   StoragePropertyDemo,
   CustomSerdesDemo,
   LegacyStorageDemo,
+  SetupGuide,
 ];
 
 export const TODO_APP_TEMPLATE = `
@@ -117,6 +108,15 @@ export const TODO_APP_TEMPLATE = `
         >
           Advanced Features
         </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'setup'"
+          [class.active]="activeTab() === 'setup'"
+          (click)="activeTab.set('setup')"
+        >
+          Setup
+        </button>
       </nav>
     </header>
 
@@ -176,6 +176,9 @@ export const TODO_APP_TEMPLATE = `
             </div>
           </div>
         }
+        @case ('setup') {
+          <app-setup-guide />
+        }
         @default never;
       }
     </main>
@@ -189,9 +192,7 @@ export abstract class TodoAppBase {
   public readonly activeTab = signal<ActiveTab>('local');
 
   modeHref(target: BootstrapModeOption): string {
-    const currentIsRoot = this.bootstrapMode === 'standalone-zoneless';
-    const prefix = currentIsRoot ? './' : '../';
-    return target.subpath ? `${prefix}${target.subpath}/` : prefix;
+    return getModeHref(this.bootstrapMode, target);
   }
 
   openNewTab(): void {
