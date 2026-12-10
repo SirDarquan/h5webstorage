@@ -1,5 +1,4 @@
 import { Component, inject, Injectable, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { LocalStorage, SessionStorage, StorageProperty } from 'h5webstorage';
 
 /**
@@ -26,7 +25,6 @@ export class ProfileStorageService {
 
 @Component({
   selector: 'app-storage-property-demo',
-  imports: [FormsModule],
   template: `
     <section class="demo-card">
       <div class="card-header">
@@ -42,20 +40,28 @@ export class ProfileStorageService {
       <div class="form-grid">
         <label>
           <span><code>displayName</code> (LocalStorage, default key)</span>
-          <input type="text" [(ngModel)]="profile.displayName" />
+          <input
+            type="text"
+            [value]="profile.displayName ?? ''"
+            (input)="onDisplayNameInput($event)"
+          />
         </label>
 
         <label>
           <span><code>theme</code> (LocalStorage, <code>storageKey: 'profile_theme'</code>)</span>
-          <select [(ngModel)]="profile.theme">
-            <option value="light">light</option>
-            <option value="dark">dark</option>
+          <select [value]="profile.theme" (change)="onThemeChange($event)">
+            <option value="light" [selected]="profile.theme === 'light'">light</option>
+            <option value="dark" [selected]="profile.theme === 'dark'">dark</option>
           </select>
         </label>
 
         <label>
           <span><code>scratchpad</code> (SessionStorage, <code>storage: 'Session'</code>)</span>
-          <input type="text" [(ngModel)]="profile.scratchpad" />
+          <input
+            type="text"
+            [value]="profile.scratchpad ?? ''"
+            (input)="onScratchpadInput($event)"
+          />
         </label>
 
         <div class="readonly-box">
@@ -77,6 +83,18 @@ export class ProfileStorageService {
 export class StoragePropertyDemo {
   protected readonly profile = inject(ProfileStorageService);
   protected readonly readOnlyError = signal<string | null>(null);
+
+  onDisplayNameInput(event: Event): void {
+    this.profile.displayName = (event.target as HTMLInputElement).value;
+  }
+
+  onThemeChange(event: Event): void {
+    this.profile.theme = (event.target as HTMLSelectElement).value as 'light' | 'dark';
+  }
+
+  onScratchpadInput(event: Event): void {
+    this.profile.scratchpad = (event.target as HTMLInputElement).value;
+  }
 
   testReadOnlyWrite(): void {
     try {

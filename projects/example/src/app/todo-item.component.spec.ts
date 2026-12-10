@@ -31,6 +31,7 @@ describe('TodoItem', () => {
 
     const checkbox: HTMLInputElement =
       fixture.nativeElement.querySelector('input[type="checkbox"]');
+    expect(checkbox.getAttribute('aria-label')).toBe('Mark Original Name as completed');
     checkbox.click();
     await fixture.whenStable();
     expect(changed.length).toBe(1);
@@ -44,7 +45,7 @@ describe('TodoItem', () => {
     expect(removed[0].id).toBe('item-1');
   });
 
-  it('edits and saves or cancels changes', async () => {
+  it('edits and saves or cancels changes without mutating input on cancel', async () => {
     const fixture = TestBed.createComponent(TodoItem);
     const component = fixture.componentInstance;
     const item = createItem();
@@ -54,7 +55,7 @@ describe('TodoItem', () => {
     component.changed.subscribe((value) => changed.push(value));
     await fixture.whenStable();
 
-    // Enter edit mode and cancel -> restores original values
+    // Enter edit mode and cancel -> original input is never mutated
     const editBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       'button[aria-label="Edit item"]',
     );
@@ -69,6 +70,8 @@ describe('TodoItem', () => {
     descInput.value = 'Temporary Desc';
     descInput.dispatchEvent(new Event('input'));
     await fixture.whenStable();
+
+    expect(item.name).toBe('Original Name');
 
     const cancelButtons: NodeListOf<HTMLButtonElement> =
       fixture.nativeElement.querySelectorAll('button');
@@ -92,9 +95,8 @@ describe('TodoItem', () => {
     nameInput2.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
-    const updateButtons: NodeListOf<HTMLButtonElement> =
-      fixture.nativeElement.querySelectorAll('button');
-    updateButtons[0].click(); // Update
+    const formEl: HTMLFormElement = fixture.nativeElement.querySelector('form');
+    formEl.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
 
     expect(component.isEditing()).toBe(false);
