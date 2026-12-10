@@ -10,13 +10,13 @@ import { SetupGuide } from './setup-guide.component';
 import {
   BOOTSTRAP_MODE,
   BOOTSTRAP_MODES,
-  BootstrapModeId,
   BootstrapModeOption,
   getModeHref,
 } from './bootstrap-mode';
 
 export { BOOTSTRAP_MODE, BOOTSTRAP_MODES, getModeHref };
-export type { BootstrapModeId, BootstrapModeOption };
+export type { BootstrapModeId } from './bootstrap-mode';
+export type { BootstrapModeOption };
 
 export type ActiveTab = 'local' | 'session' | 'advanced' | 'setup';
 
