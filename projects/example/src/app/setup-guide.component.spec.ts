@@ -110,13 +110,14 @@ describe('SetupGuide', () => {
     });
 
     const fixture = TestBed.createComponent(SetupGuide);
-    await fixture.whenStable();
+    fixture.detectChanges();
 
     const installCopyBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.setup-install-cmd .copy-btn',
     );
     installCopyBtn.click();
-    await fixture.whenStable();
+    await Promise.resolve();
+    fixture.detectChanges();
 
     expect(writeText).toHaveBeenCalledWith(INSTALL_COMMAND);
     expect(fixture.componentInstance.copiedKey()).toBe('install');
@@ -127,7 +128,7 @@ describe('SetupGuide', () => {
     expect(fixture.componentInstance.copiedKey()).toBe('tsconfig');
 
     vi.advanceTimersByTime(1500);
-    await fixture.whenStable();
+    fixture.detectChanges();
     expect(fixture.componentInstance.copiedKey()).toBeNull();
     expect(installCopyBtn.textContent?.trim()).toBe('Copy');
   });
@@ -145,7 +146,7 @@ describe('SetupGuide', () => {
     });
 
     const fixture = TestBed.createComponent(SetupGuide);
-    await fixture.whenStable();
+    fixture.detectChanges();
 
     const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     await fixture.componentInstance.copySnippet('install', INSTALL_COMMAND);

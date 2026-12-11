@@ -1,6 +1,6 @@
 {
   "name": "h5webstorage",
-  "version": "1.0.1-rc.3",
+  "version": "1.0.1-rc.4",
   "description": "HTML5 WebStorage API for Angular",
   "repository": {
     "type": "git",
