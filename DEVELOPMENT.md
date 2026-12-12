@@ -22,27 +22,63 @@ This repository is an Angular CLI workspace containing:
 | `npm run test:zone` | Runs the isolated Zone.js `h5webstorage` integration tests (`--configuration=zone`) |
 | `npm run test:all` | Runs zoneless library tests, Zone.js library tests, and `example` tests |
 | `npm run lint` | Runs ESLint + Prettier with auto-fix across both projects (`ng lint`) |
+| `npm run release:dry-run` | Previews the next semantic-release version and changelog locally without publishing |
+| `npm run release:promote` | Opens a `next` → `main` promotion PR with the list of commits ready for stable release |
 
-## Packaging & Publishing
+## Release & Publishing Workflow
 
-### Automated Publishing (GitHub Actions → npmjs Staged Publishing)
+Releases are fully automated via [semantic-release](https://semantic-release.gitbook.io/) in `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** (`npm stage publish`) with provenance attestation, followed by 2FA approval on npmjs.com.
 
-Releases are staged automatically via `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** (`npm stage publish`) with provenance attestation, followed by a 2FA approval on npmjs.com:
+### Branch Channels
 
-1. **One-time setup on npmjs.com**: In the `h5webstorage` package settings (**Settings → Trusted Publisher → GitHub Actions**), link:
-   - **Owner**: `SirDarquan`
-   - **Repository**: `h5webstorage`
-   - **Workflow filename**: `publish.yml`
-   - **Environment**: `npm-publish` (matching the `npm-publish` environment in GitHub repository settings)
-   - **Allowed actions**: `npm stage publish` (the default)
-2. **Release steps**:
-   - Bump `"version"` in `projects/h5webstorage/package.json` and merge to `main`.
-   - Create and publish a GitHub Release with tag `v<version>` (matching `projects/h5webstorage/package.json`).
-   - The workflow runs tests, builds `dist/h5webstorage`, verifies the tag matches the package version, skips staging if that version is already published on npm, and otherwise stages the package with `npm stage publish ./dist/h5webstorage --provenance --access public`.
-   - Approve the staged release with 2FA on npmjs.com (or via `npm stage approve <stage-id>`) to make it live.
-   - Manual runs via **Actions → Publish to npm → Run workflow** are dry-run only (`--dry-run`) so real publishes always stay in sync with GitHub Releases.
+| Branch | npm dist-tag | GitHub Release | Purpose |
+| --- | --- | --- | --- |
+| `next` | `rc` | Pre-release (`vX.Y.Z-rc.N`) | Day-to-day feature & bugfix integration and prerelease testing |
+| `main` | `latest` | Latest (`vX.Y.Z`) | Stable releases (`patch`, `minor`, `major`) + GitHub Pages demo |
 
-### Manual Publishing
+### Conventional Commits → Version Bump
+
+Commits are validated locally via Husky + `commitlint` and on PRs via CI:
+
+| Commit Prefix | Release Impact |
+| --- | --- |
+| `fix:` / `perf:` | `patch` (`1.0.1-rc.N` → `1.0.1`) |
+| `feat:` | `minor` (`1.1.0-rc.N` → `1.1.0`) |
+| `feat!:` or `BREAKING CHANGE:` footer | `major` (`2.0.0-rc.N` → `2.0.0`) |
+| `feat(example):` / `fix(example):` | **No npm release** (deploys demo to GitHub Pages on `main`) |
+| `docs:` / `chore:` / `ci:` / `test:` / `refactor:` | **No npm release** |
+
+### Day-to-Day Lifecycle
+
+1. **Create a feature or fix**:
+   - Branch off `next` (e.g., `git checkout -b feat/my-feature origin/next` or `fix/my-bug`).
+   - Write Conventional Commits (enforced locally by `.husky/commit-msg`).
+   - Open a PR targeting `next`.
+2. **Automatic Prerelease (`rc`)**:
+   - Merge the PR into `next`.
+   - `.github/workflows/publish.yml` runs `analyze` first—if no releasable commits exist, it exits cleanly without requesting approval.
+   - When a release is warranted, approve the `npm-publish` environment gate. `semantic-release` automatically bumps `projects/h5webstorage/package.json`, updates `CHANGELOG.md`, builds `dist/h5webstorage`, tags `v<version>`, creates a GitHub **Pre-release**, comments on merged PRs/issues, and stages the package via `npm stage publish --provenance --access public --tag rc`.
+   - Approve the staged release with 2FA on npmjs.com (or via `npm stage approve <stage-id>`).
+3. **Graduate Prerelease → Stable (`patch` / `minor` / `major`)**:
+   - Run `npm run release:promote` (or open a PR from `next` → `main` on GitHub).
+   - Merge using **Create a merge commit** (do **not** squash merge, so `semantic-release` retains shared ancestry and sees every individual conventional commit).
+   - Approve the `npm-publish` environment gate. `semantic-release` automatically computes the stable `patch`/`minor`/`major` version, updates `CHANGELOG.md` and `projects/h5webstorage/package.json`, creates the **Latest** GitHub Release, stages the package with `--tag latest`, and automatically fast-forwards `next` back in sync with `main`.
+   - Approve the staged release with 2FA on npmjs.com.
+4. **Urgent Hotfix**:
+   - Branch `fix/...` directly off `main`, open a PR to `main`, and merge—`publish.yml` releases the patch on `@latest` and syncs `main` back into `next`.
+
+### One-Time npmjs.com Trusted Publisher Setup
+
+In the `h5webstorage` package settings on npmjs.com (**Settings → Trusted Publisher → GitHub Actions**):
+- **Owner**: `SirDarquan`
+- **Repository**: `h5webstorage`
+- **Workflow filename**: `publish.yml`
+- **Environment**: `npm-publish`
+- **Allowed actions**: `npm stage publish`
+
+Manual runs via **Actions → Publish to npm → Run workflow** are dry-run only (`--dry-run`).
+
+### Manual Publishing (Fallback)
 
 1. Build the library:
    ```bash

@@ -1,0 +1,27 @@
+name: Feature Request
+description: Propose a new feature or enhancement for h5webstorage
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary & Motivation
+      description: What problem does this solve or what capability does it add?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API / Usage
+      description: Show an example of how you'd like to use this feature.
+      render: typescript
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: Breaking Change?
+      options:
+        - No (backwards-compatible)
+        - Yes (requires major version bump)
+        - Unsure
+    validations:
+      required: true

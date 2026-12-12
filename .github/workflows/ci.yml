@@ -7,11 +7,25 @@ on:
   push:
     branches:
       - main
+      - next
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened]
   workflow_dispatch: # Enable manual triggers
 
 jobs:
+  conventional-pr:
+    name: Conventional PR Title
+    if: github.event_name == 'pull_request' && !(github.head_ref == 'next' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+
+    steps:
+      - name: Validate Conventional PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
     name: Build
     needs: test-and-analyze
