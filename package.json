@@ -19,7 +19,9 @@
     "lint": "ng lint",
     "prepare": "husky",
     "release:dry-run": "semantic-release --dry-run --no-ci",
-    "release:promote": "node scripts/promote-release.mjs"
+    "release:promote": "node scripts/promote-release.mjs",
+    "deps:update": "node scripts/update-deps.mjs",
+    "deps:update:dry-run": "node scripts/update-deps.mjs --dry-run"
   },
   "private": true,
   "packageManager": "npm@12.2.2",

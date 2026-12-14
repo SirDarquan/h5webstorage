@@ -1,0 +1,106 @@
+name: Dependency Updates
+
+env:
+  NODE_VERSION: 26.x
+
+on:
+  schedule:
+    # Mondays at 9:00 AM America/Panama (UTC-5, no DST) = 14:00 UTC
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview available updates without opening a PR'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deps-update
+  cancel-in-progress: false
+
+jobs:
+  update-dependencies:
+    name: Update Angular & Outdated Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout next branch
+        uses: actions/checkout@v6
+        with:
+          ref: next
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run dependency update script
+        id: update
+        env:
+          CI: 'true'
+          NG_CLI_ANALYTICS: 'false'
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/update-deps.mjs --dry-run --report-file .deps-update-report.md
+          else
+            node scripts/update-deps.mjs --report-file .deps-update-report.md
+          fi
+          cat .deps-update-report.md >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$(git status --porcelain -- ':!.deps-update-report.md')" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint
+        if: steps.update.outputs.has_changes == 'true'
+        run: npm run lint
+
+      - name: Run unit tests
+        if: steps.update.outputs.has_changes == 'true'
+        run: npm run test:all
+
+      - name: Build library
+        if: steps.update.outputs.has_changes == 'true'
+        run: npm run build
+
+      - name: Build all example configurations
+        if: steps.update.outputs.has_changes == 'true'
+        run: npm run build:example:all
+
+      - name: Commit, push, and open or update PR
+        if: steps.update.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B chore/deps-update
+          git add -A
+          git reset -- .deps-update-report.md
+          git commit -m "chore(deps): update Angular and outdated packages"
+          git push --force-with-lease -u origin chore/deps-update
+
+          PR_NUMBER="$(gh pr list --base next --head chore/deps-update --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --body-file .deps-update-report.md
+          else
+            gh pr create \
+              --base next \
+              --head chore/deps-update \
+              --title "chore(deps): update Angular and outdated packages" \
+              --body-file .deps-update-report.md
+          fi
