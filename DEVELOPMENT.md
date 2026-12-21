@@ -24,6 +24,8 @@ This repository is an Angular CLI workspace containing:
 | `npm run lint` | Runs ESLint + Prettier with auto-fix across both projects (`ng lint`) |
 | `npm run release:dry-run` | Previews the next semantic-release version and changelog locally without publishing |
 | `npm run release:rc` | Triggers `Publish to npm` (`mode: prerelease`) on the current branch to cut a `-rc.N` prerelease on `@rc` |
+| `npm run deps:update:dry-run` | Previews available `ng update` and minor/patch outdated package updates without modifying files |
+| `npm run deps:update` | Runs non-interactive `ng update` and minor/patch outdated package updates and prints a summary report |
 
 ## Release & Publishing Workflow
 
@@ -83,3 +85,27 @@ Manual runs via **Actions → Publish to npm → Run workflow** default to `dry-
    ```bash
    npm publish ./dist/h5webstorage --access public
    ```
+
+## Automated Dependency Updates
+
+This repository includes a non-interactive dependency update workflow (`scripts/update-deps.mjs`) that runs `ng update` with `CI=true`, `NG_CLI_ANALYTICS=false`, and `--create-commits=false`, updates minor/patch outdated packages while respecting tilde (`~`) pins, and lists any skipped non-Angular major updates in the PR body.
+
+Both cloud options below run completely off your local machine and share the same `chore/deps-update` → `main` PR (updating any existing open PR rather than creating duplicates):
+
+### Option 1: GitHub Actions (`.github/workflows/deps-update.yml`)
+
+Runs automatically on GitHub's cloud runners every **Monday at 9:00 AM `America/Panama`** (`0 14 * * 1` UTC, no DST), or on demand via **Actions → Dependency Updates → Run workflow** (with an optional `dry_run` toggle).
+
+- **One-time GitHub repo setting**: Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** so the workflow can open PRs using `GITHUB_TOKEN`.
+- Runs `node scripts/update-deps.mjs`, `npm run lint`, `npm run test:all`, `npm run build`, and `npm run build:example:all` before opening or updating the PR targeting `main`.
+
+### Option 2: Antigravity Remote Automations (Cloud)
+
+Runs in a Google-managed cloud environment even when your computer is off, using the repo-tracked skill at `.agents/skills/update-dependencies/SKILL.md` (and can automatically fix straightforward migration failures if `ng update` breaks a lint rule or test):
+
+1. Open your `h5webstorage` Remote project on [antigravity.google.com](https://antigravity.google.com) (with GitHub connected) and go to **Automations**.
+2. Create a schedule (for example, Mondays at 9:00 AM `America/Panama`) with the prompt:
+   > `Use the update-dependencies skill to run the weekly non-interactive Angular and dependency update workflow, verify lint/tests/builds, and open or update the PR targeting main.`
+3. Keep the Remote permission preset on its default **Always proceed (Turbo)** so the cloud agent runs without pausing for approvals.
+
+
