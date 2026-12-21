@@ -12,6 +12,5 @@
 ## Checklist
 
 - [ ] PR title & commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-- [ ] Targeting `next` (for prerelease) — or `main` (only for urgent hotfixes or `next → main` promotion)
 - [ ] `npm run lint` and `npm run test:all` pass locally
-- [ ] If promoting `next → main`: use **Create a merge commit** (do NOT squash merge)
+- [ ] *(Optional)* Tested as a prerelease via `npm run release:rc` before merging to `main`

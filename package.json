@@ -19,7 +19,7 @@
     "lint": "ng lint",
     "prepare": "husky",
     "release:dry-run": "semantic-release --dry-run --no-ci",
-    "release:promote": "node scripts/promote-release.mjs"
+    "release:rc": "node scripts/trigger-prerelease.mjs"
   },
   "private": true,
   "packageManager": "npm@12.2.2",
