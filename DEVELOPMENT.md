@@ -23,18 +23,11 @@ This repository is an Angular CLI workspace containing:
 | `npm run test:all` | Runs zoneless library tests, Zone.js library tests, and `example` tests |
 | `npm run lint` | Runs ESLint + Prettier with auto-fix across both projects (`ng lint`) |
 | `npm run release:dry-run` | Previews the next semantic-release version and changelog locally without publishing |
-| `npm run release:promote` | Opens a `next` → `main` promotion PR with the list of commits ready for stable release |
+| `npm run release:rc` | Triggers `Publish to npm` (`mode: prerelease`) on the current branch to cut a `-rc.N` prerelease on `@rc` |
 
 ## Release & Publishing Workflow
 
-Releases are fully automated via [semantic-release](https://semantic-release.gitbook.io/) in `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** (`npm stage publish`) with provenance attestation, followed by 2FA approval on npmjs.com.
-
-### Branch Channels
-
-| Branch | npm dist-tag | GitHub Release | Purpose |
-| --- | --- | --- | --- |
-| `next` | `rc` | Pre-release (`vX.Y.Z-rc.N`) | Day-to-day feature & bugfix integration and prerelease testing |
-| `main` | `latest` | Latest (`vX.Y.Z`) | Stable releases (`patch`, `minor`, `major`) + GitHub Pages demo |
+This repository uses a **single `main` branch**. Releases are automated via [semantic-release](https://semantic-release.gitbook.io/) and `.github/workflows/publish.yml` using **npm Trusted Publishing (OIDC)** (`npm stage publish`) with provenance attestation, followed by 2FA approval on npmjs.com.
 
 ### Conventional Commits → Version Bump
 
@@ -42,7 +35,7 @@ Commits are validated locally via Husky + `commitlint` and on PRs via CI:
 
 | Commit Prefix | Release Impact |
 | --- | --- |
-| `fix:` / `perf:` | `patch` (`1.0.1-rc.N` → `1.0.1`) |
+| `fix:` / `perf:` | `patch` (`1.0.2-rc.N` → `1.0.2`) |
 | `feat:` | `minor` (`1.1.0-rc.N` → `1.1.0`) |
 | `feat!:` or `BREAKING CHANGE:` footer | `major` (`2.0.0-rc.N` → `2.0.0`) |
 | `feat(example):` / `fix(example):` | **No npm release** (deploys demo to GitHub Pages on `main`) |
@@ -51,21 +44,19 @@ Commits are validated locally via Husky + `commitlint` and on PRs via CI:
 ### Day-to-Day Lifecycle
 
 1. **Create a feature or fix**:
-   - Branch off `next` (e.g., `git checkout -b feat/my-feature origin/next` or `fix/my-bug`).
+   - Branch off `main` (e.g., `git checkout -b feat/my-feature main` or `fix/my-bug`).
    - Write Conventional Commits (enforced locally by `.husky/commit-msg`).
-   - Open a PR targeting `next`.
-2. **Automatic Prerelease (`rc`)**:
-   - Merge the PR into `next`.
-   - `.github/workflows/publish.yml` runs `analyze` first—if no releasable commits exist, it exits cleanly without requesting approval.
-   - When a release is warranted, approve the `npm-publish` environment gate. `semantic-release` automatically bumps `projects/h5webstorage/package.json`, updates `CHANGELOG.md`, builds `dist/h5webstorage`, tags `v<version>`, creates a GitHub **Pre-release**, comments on merged PRs/issues, and stages the package via `npm stage publish --provenance --access public --tag rc`.
+   - Push and open a PR targeting `main`.
+2. **Optional — Cut a Prerelease (`rc`) before merging**:
+   - From your feature/fix branch, run `npm run release:rc` (or go to **Actions → Publish to npm → Run workflow**, select your branch, and choose **`prerelease`**).
+   - Approve the `npm-publish` environment gate. The workflow automatically computes the next `vX.Y.Z-rc.N` from your Conventional Commits, builds `dist/h5webstorage`, tags `vX.Y.Z-rc.N`, publishes a GitHub **Pre-release**, and stages the package via `npm stage publish --provenance --access public --tag rc` without adding noisy bump commits to your branch.
    - Approve the staged release with 2FA on npmjs.com (or via `npm stage approve <stage-id>`).
-3. **Graduate Prerelease → Stable (`patch` / `minor` / `major`)**:
-   - Run `npm run release:promote` (or open a PR from `next` → `main` on GitHub).
-   - Merge using **Create a merge commit** (do **not** squash merge, so `semantic-release` retains shared ancestry and sees every individual conventional commit).
-   - Approve the `npm-publish` environment gate. `semantic-release` automatically computes the stable `patch`/`minor`/`major` version, updates `CHANGELOG.md` and `projects/h5webstorage/package.json`, creates the **Latest** GitHub Release, stages the package with `--tag latest`, and automatically fast-forwards `next` back in sync with `main`.
+   - Push additional fixes and re-run `npm run release:rc` as many times as needed (`rc.1` → `rc.2` → ...).
+3. **Ship Stable (`patch` / `minor` / `major`)**:
+   - Merge your PR into `main` (Merge commit or Squash merge both work).
+   - `.github/workflows/publish.yml` runs `analyze` first—if no releasable commits exist (`docs:`, `chore:`, `feat(example):`, etc.), it exits cleanly without requesting approval.
+   - When a release is warranted, approve the `npm-publish` environment gate. `semantic-release` automatically bumps `projects/h5webstorage/package.json`, updates `CHANGELOG.md`, builds `dist/h5webstorage`, tags `vX.Y.Z`, creates a **Latest** GitHub Release, comments on merged PRs/issues, and stages the package via `npm stage publish --provenance --access public --tag latest`.
    - Approve the staged release with 2FA on npmjs.com.
-4. **Urgent Hotfix**:
-   - Branch `fix/...` directly off `main`, open a PR to `main`, and merge—`publish.yml` releases the patch on `@latest` and syncs `main` back into `next`.
 
 ### One-Time npmjs.com Trusted Publisher Setup
 
@@ -76,7 +67,7 @@ In the `h5webstorage` package settings on npmjs.com (**Settings → Trusted Publ
 - **Environment**: `npm-publish`
 - **Allowed actions**: `npm stage publish`
 
-Manual runs via **Actions → Publish to npm → Run workflow** are dry-run only (`--dry-run`).
+Manual runs via **Actions → Publish to npm → Run workflow** default to `dry-run` (`--dry-run`) so accidental clicks never publish.
 
 ### Manual Publishing (Fallback)
 

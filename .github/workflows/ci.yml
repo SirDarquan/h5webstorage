@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - main
-      - next
   pull_request:
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch: # Enable manual triggers
@@ -15,7 +14,7 @@ on:
 jobs:
   conventional-pr:
     name: Conventional PR Title
-    if: github.event_name == 'pull_request' && !(github.head_ref == 'next' && github.base_ref == 'main')
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
