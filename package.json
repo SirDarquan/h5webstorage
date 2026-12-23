@@ -26,19 +26,19 @@
   "private": true,
   "packageManager": "npm@12.2.2",
   "dependencies": {
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/forms": "^22.3.3",
-    "@angular/platform-browser": "^22.3.3",
-    "@angular/router": "^22.3.3",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.1",
-    "@angular/cli": "^22.3.1",
-    "@angular/compiler-cli": "^22.3.3",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
@@ -60,7 +60,7 @@
     "prettier": "^3.10.3",
     "semantic-release": "^25.0.9",
     "typescript": "~6.0.2",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.77.0",
     "vitest": "^5.0.0",
     "zone.js": "^0.16.4"
   }
